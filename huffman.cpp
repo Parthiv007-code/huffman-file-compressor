@@ -1,27 +1,27 @@
-#include iostream
-#include fstream
-#include string
-#include map
-#include queue
-#include vector
-#include huffman.h
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <map>
+#include <queue>
+#include <vector>
+#include "huffman.h"
 
 using namespace std;
 
-mapchar,string huffcode;
+map<char,string> huffcode;
 
-void huffmancompress(string fname) {
+void huffman::compress(string fname) {
 
-    cout  Compressing file   fname  endl;
+    cout << "Compressing file: " << fname << endl;
 
     ifstream file(fname.c_str());
 
     if (!file) {
-        cout  Error opening file  endl;
+        cout << "Error opening file" << endl;
         return;
     }
 
-    mapchar, int freq;
+    map<char, int> freq;
     char ch;
 
     while (file.get(ch)) {
@@ -30,61 +30,61 @@ void huffmancompress(string fname) {
 
     file.close();
 
-    cout  nCharacter Frequenciesn;
+    cout << "\nCharacter Frequencies:\n";
 
-    mapchar,intiterator x;
+    map<char,int>::iterator x;
 
 	for(x = freq.begin(); x != freq.end(); x++) {
-    	cout  x-first      x-second  endl;
+    	cout << x->first << " : " << x->second << endl;
 	}
 
-    priority_queueNode, vectorNode, Compare pq;
+    priority_queue<Node*, vector<Node*>, Compare> pq;
 
     for(x = freq.begin(); x != freq.end(); x++) {
-    	pq.push(new Node(x-first, x-second));
+    	pq.push(new Node(x->first, x->second));
 	}
 	
+	///////////////
+	cout << "\nPQ size before tree = " << pq.size() << endl;
+	///////////////
 	
-	cout  nPQ size before tree =   pq.size()  endl;
-	
-	
-    while (pq.size()  1) {
+    while (pq.size() > 1) {
 
-        Node left = pq.top();
+        Node* left = pq.top();
         pq.pop();
 
-        Node right = pq.top();
+        Node* right = pq.top();
         pq.pop();
 
-        Node parent = new Node('', left-freq + right-freq);
+        Node* parent = new Node('*', left->freq + right->freq);
 
-	parent-left = left;
-	parent-right = right;
+	parent->left = left;
+	parent->right = right;
 
-	cout  Created parent freq = 
-    	  parent-freq
-    	   from 
-    	  left-freq
-    	   and 
-    	  right-freq
-    	  endl;
+//	cout << "Created parent freq = "
+//    	 << parent->freq
+//    	 << " from "
+//    	 << left->freq
+//    	 << " and "
+//    	 << right->freq
+//    	 << endl;
 
         pq.push(parent);
     }
 
-    Node root = pq.top();
+    Node* root = pq.top();
     
+    //////////////////////
+    //cout << "Root Frequency = " << root->freq << endl;
+    //////////////////////
     
-    cout  Root Frequency =   root-freq  endl;
-    
-    
-    cout  nHuffman Codesn;
+    cout << "\nHuffman Codes:\n";
 
-	generateCodes(root, );
+	generateCodes(root, "");
 	
 	ifstream file2(fname.c_str());
 
-	string compressed = ;
+	string compressed = "";
 
 	while(file2.get(ch)) {
     	compressed += huffcode[ch];
@@ -92,51 +92,51 @@ void huffmancompress(string fname) {
 
 	file2.close();
 	
-	
-	
+	///////////////////////////////////
+	///////////////////////////////////
 	
 	string outname = fname;
 
 	int pos = outname.find_last_of('.');
 
-	if(pos != stringnpos)
+	if(pos != string::npos)
 	{
    	outname = outname.substr(0, pos);
 	}
 
-	outname += (compressed).huf;
+	outname += "(compressed).huf";
 
 	ofstream out(outname.c_str());
 
 	if(!out)
 	{
-	    cout  Error creating output file  endl;
+	    cout << "Error creating output file" << endl;
 	    return;
 	}
 
-	out  freq.size()  endl;
+	out << freq.size() << endl;
 	
 	for(x = freq.begin(); x != freq.end(); x++)
 	{
-    	out  (int)x-first   
-         x-second  endl;
+    	out << (int)x->first << " "
+        << x->second << endl;
 	}
 
-	out  END  endl;
+	out << "END" << endl;
 
-	 store total number of bits
-	out  compressed.length()  endl;
+	// store total number of bits
+	out << compressed.length() << endl;
 
-	 convert bits into bytes
+	// convert bits into bytes
 	unsigned char byte = 0;
 	int bitCount = 0;
 
-	for(int i = 0; i  compressed.length(); i++)
+	for(int i = 0; i < compressed.length(); i++)
 	{
-	    byte = 1;
+	    byte <<= 1;
 
 	    if(compressed[i] == '1')
-	        byte = 1;
+	        byte |= 1;
 
  	   bitCount++;
 
@@ -148,57 +148,57 @@ void huffmancompress(string fname) {
  	   }
 	}
 
-	 write remaining bits
-	if(bitCount  0)
+	// write remaining bits
+	if(bitCount > 0)
 	{
-	    byte = (8 - bitCount);
+	    byte <<= (8 - bitCount);
 	    out.put(byte);
 	}
 
 	out.close();
 
-	cout  nCompressed file saved as 
-	      outname  endl;
+	cout << "\nCompressed file saved as: "
+	     << outname << endl;
 	
-	
-	
+	///////////////////////////////////
+	///////////////////////////////////
 
-	cout  nCompressed Binaryn;
-	cout  compressed  endl;
+	cout << "\nCompressed Binary:\n";
+	cout << compressed << endl;
 
-    cout  nHuffman Tree Built Successfullyn;
-    cout  Root Frequency   root-freq  endl;
+    cout << "\nHuffman Tree Built Successfully\n";
+    cout << "Root Frequency: " << root->freq << endl;
 }
 
-void huffmandecompress(string fname) {
-cout  Decompressing file   fname  endl;
+void huffman::decompress(string fname) {
+cout << "Decompressing file: " << fname << endl;
 
 ifstream file(fname.c_str());
 
 	if(!file){
-    	cout  Error opening file  endl;
+    	cout << "Error opening file" << endl;
     	return;
 	}
 	int count;
-	file  count;
+	file >> count;
 	
-	mapchar,int freq;
+	map<char,int> freq;
 
-	for(int i = 0; i  count; i++){
+	for(int i = 0; i < count; i++){
     	int ascii;
     	int frequency;
 
-    	file  ascii  frequency;
+    	file >> ascii >> frequency;
 
     	freq[(char)ascii] = frequency;
 	}
 	string temp;
-	file  temp;
+	file >> temp;
 	
 	int totalBits;
-	file  totalBits;
+	file >> totalBits;
 
-	 consume newline
+	// consume newline
 	file.get();
 
 	string compressed;
@@ -207,12 +207,12 @@ ifstream file(fname.c_str());
 
 	while(file.get(byte))
 	{
-    for(int i = 7; i = 0; i--)
+    for(int i = 7; i >= 0; i--)
     	{
         	if(compressed.length() == totalBits)
             	break;
 
-        	if(byte & (1  i))
+        	if(byte & (1 << i))
             	compressed += '1';
         	else
         	    compressed += '0';
@@ -220,76 +220,76 @@ ifstream file(fname.c_str());
 	}
 	file.close();
 
+////////////////////////////////
+	cout << "\nFrequency Table Read:\n";
 
-	cout  nFrequency Table Readn;
-
-	for(mapchar,intiterator x = freq.begin();
+	for(map<char,int>::iterator x = freq.begin();
     	x != freq.end();
     	x++){
-    	cout  (int)x-first
-    	    
-    	  x-second
-    	  endl;
+    	cout << (int)x->first
+    	 << " : "
+    	 << x->second
+    	 << endl;
 	}
 
-	cout  nCompressed Datan;
-	cout  compressed  endl;
+	cout << "\nCompressed Data:\n";
+	cout << compressed << endl;
 	
-	priority_queueNode, vectorNode, Compare pq;
+	priority_queue<Node*, vector<Node*>, Compare> pq;
 
-	for(mapchar,intiterator x = freq.begin();
+	for(map<char,int>::iterator x = freq.begin();
     	x != freq.end();
     	x++)
 	{
-    	pq.push(new Node(x-first, x-second));
+    	pq.push(new Node(x->first, x->second));
 	}
 
-	while(pq.size()  1)
+	while(pq.size() > 1)
 	{
-    	Node left = pq.top();
+    	Node* left = pq.top();
     	pq.pop();
 
-    	Node right = pq.top();
+    	Node* right = pq.top();
     	pq.pop();
 
-    	Node parent =
-        	new Node('', left-freq + right-freq);
+    	Node* parent =
+        	new Node('*', left->freq + right->freq);
 
-    	parent-left = left;
-    	parent-right = right;
+    	parent->left = left;
+    	parent->right = right;
 
     	pq.push(parent);
 	}
 
-	Node root = pq.top();
+	Node* root = pq.top();
 
-	cout  nTree rebuilt successfullyn;
-	cout  Root frequency = 
-     	 root-freq
-     	 endl;
+	cout << "\nTree rebuilt successfully\n";
+	cout << "Root frequency = "
+     	<< root->freq
+     	<< endl;
 	
 	
-	string decompressed = ;
+	string decompressed = "";
 
-	Node current = root;
+	Node* current = root;
 
-	for(int i = 0; i  compressed.length(); i++)
+	for(int i = 0; i < compressed.length(); i++)
 	{
 	    if(compressed[i] == '0')
-	        current = current-left;
+	        current = current->left;
 	    else
-	        current = current-right;
+	        current = current->right;
 
-	    if(current-left == NULL &&
-	       current-right == NULL)
+	    if(current->left == NULL &&
+	       current->right == NULL)
 	    {
-	        decompressed += current-ch;
+	        decompressed += current->ch;
 	        current = root;
 	    }
 	}
 	
-	cout  nDecompressed Textn;
-	cout  decompressed  endl;
+	cout << "\nDecompressed Text:\n";
+	//cout << decompressed << endl;
 	
 	
 
@@ -297,88 +297,88 @@ ifstream file(fname.c_str());
 	string outname = fname;
 
 
-	int pos = outname.find((compressed));
+	int pos = outname.find("(compressed)");
 
-	if(pos != stringnpos)
+	if(pos != string::npos)
 	{
     	outname.erase(pos, 12);
 	}
 
 
-	pos = outname.find(.huf);
+	pos = outname.find(".huf");
 
-	if(pos != stringnpos)
+	if(pos != string::npos)
 	{
     	outname.erase(pos, 4);
 	}
 
 	
-	outname += (decompressed).txt;
+	outname += "(decompressed).txt";
 
 	
 	ofstream out(outname.c_str());
 
 	if(!out)
 	{
-    	cout  Error creating output file  endl;
+    	cout << "Error creating output file" << endl;
     	return;
 	}
 
- Write decoded text
-	out  decompressed;
+// Write decoded text
+	out << decompressed;
 
 	out.close();
 
- Display on screen
-	cout  nDecompressed Textn;
-	cout  decompressed  endl;
+// Display on screen
+	cout << "\nDecompressed Text:\n";
+	cout << decompressed << endl;
 
-	cout  nDecompressed file saved as 
-    	  outname  endl;
-
+	cout << "\nDecompressed file saved as: "
+    	 << outname << endl;
+////////////////////////////////
 }
 
 
 
-void huffmangenerateCodes(Node root, string code)
+void huffman::generateCodes(Node* root, string code)
 {
-	cout  generateCodes called  endl;
+	//cout << "generateCodes called" << endl;
 	
     if(root == NULL)
         return;
 
-	cout  Node freq =   root-freq  endl;
+	//cout << "Node freq = " << root->freq << endl;
 
-    if(root-left == NULL && root-right == NULL)
+    if(root->left == NULL && root->right == NULL)
     {
-        cout  LEAF FOUND ;
+        cout << "LEAF FOUND: ";
 
-        if(root-ch == ' ')
-            cout  [space];
-        else if(root-ch == 'n')
-            cout  [newline];
+        if(root->ch == ' ')
+            cout << "[space]";
+        else if(root->ch == '\n')
+            cout << "[newline]";
         else
-            cout  root-ch;
+            cout << root->ch;
 
-        cout   -   code  endl;
+        cout << " -> " << code << endl;
 
-        huffcode[root-ch] = code;
+        huffcode[root->ch] = code;
         return;
     }
 
-    cout  Left child address =   root-left  endl;
-	cout  Right child address =   root-right  endl;
+    //cout << "Left child address = " << root->left << endl;
+	//cout << "Right child address = " << root->right << endl;
 
-	if(root-left != NULL){
-    	cout  Going LEFT  endl;
-    	generateCodes(root-left, code + 0);
-	}
+//	if(root->left != NULL){
+//    	cout << "Going LEFT" << endl;
+//    	generateCodes(root->left, code + "0");
+//	}
+//
+//	if(root->right != NULL){
+//    	cout << "Going RIGHT" << endl;
+//    	generateCodes(root->right, code + "1");
+//	}
 
-	if(root-right != NULL){
-    	cout  Going RIGHT  endl;
-    	generateCodes(root-right, code + 1);
-	}
-
-	generateCodes(root-left, code + 0);
-	generateCodes(root-right, code + 1);
+	generateCodes(root->left, code + "0");
+	generateCodes(root->right, code + "1");
 }
